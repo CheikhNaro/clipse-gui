@@ -40,7 +40,7 @@ class KeyboardMixin:
             return self._navigate_from_search(keyval)
 
         if keyval == Gdk.KEY_Return:
-            self._handle_return(not ENTER_TO_PASTE if shift else False)
+            self._handle_return(not ENTER_TO_PASTE if shift else ENTER_TO_PASTE)
             return True
 
         return False
@@ -107,7 +107,9 @@ class KeyboardMixin:
             (False, False, Gdk.KEY_j): self._nav_down,
             (False, False, Gdk.KEY_k): self._nav_up,
             # Row activation
-            (False, False, Gdk.KEY_Return): lambda: self._handle_return(False),
+            (False, False, Gdk.KEY_Return): lambda: self._handle_return(
+                ENTER_TO_PASTE
+            ),
             (False, True, Gdk.KEY_Return): lambda: self._handle_return(
                 not ENTER_TO_PASTE
             ),

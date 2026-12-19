@@ -246,19 +246,34 @@ class TestSearchFocused:
 
     # ── Enter ─────────────────────────────────────────────────
 
+    @patch(
+        "clipse_gui.controller_mixins.keyboard_mixin.ENTER_TO_PASTE", new=False
+    )
     def test_return_copies_selected_row(self, ctrl):
         ctrl.list_box.get_selected_row.return_value = MagicMock()
         result = ctrl.on_key_press(None, make_event(Gdk.KEY_Return))
         ctrl.copy_selected_item_to_clipboard.assert_called_once_with(False)
         assert result is True
 
+    @patch(
+        "clipse_gui.controller_mixins.keyboard_mixin.ENTER_TO_PASTE", new=True
+    )
+    def test_return_pastes_selected_row_when_enter_to_paste_on(self, ctrl):
+        ctrl.list_box.get_selected_row.return_value = MagicMock()
+        result = ctrl.on_key_press(None, make_event(Gdk.KEY_Return))
+        ctrl.copy_selected_item_to_clipboard.assert_called_once_with(True)
+        assert result is True
+
+    @patch(
+        "clipse_gui.controller_mixins.keyboard_mixin.ENTER_TO_PASTE", new=True
+    )
     def test_return_selects_and_copies_first_row_when_none_selected(self, ctrl):
         first = MagicMock()
         ctrl.list_box.get_children.return_value = [first]
         ctrl.list_box.get_row_at_index.return_value = first
         result = ctrl.on_key_press(None, make_event(Gdk.KEY_Return))
         ctrl.list_box.select_row.assert_called_once_with(first)
-        ctrl.copy_selected_item_to_clipboard.assert_called_once_with(False)
+        ctrl.copy_selected_item_to_clipboard.assert_called_once_with(True)
         assert result is True
 
     @patch(
@@ -386,11 +401,14 @@ class TestSearchNavigation:
 
 class TestReturnKey:
 
+    @patch(
+        "clipse_gui.controller_mixins.keyboard_mixin.ENTER_TO_PASTE", new=True
+    )
     def test_return_activates_selected_row(self, ctrl):
         selected = MagicMock()
         ctrl.list_box.get_selected_row.return_value = selected
         result = ctrl.on_key_press(None, make_event(Gdk.KEY_Return))
-        ctrl.copy_selected_item_to_clipboard.assert_called_once_with(False)
+        ctrl.copy_selected_item_to_clipboard.assert_called_once_with(True)
         assert result is True
 
     @patch(
